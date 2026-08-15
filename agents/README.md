@@ -18,3 +18,4 @@ Definitions of **agents and personas** for AI tools.
 | Agent | What it does |
 | ----- | ------------ |
 | `pr-summary-writer` | Writes, saves, and updates PR summaries using the `pr-summary` skill and the `pr-summary-store` MCP server. |
+| `code-reviewer` | Reviews code changes (branch diff, unstaged/staged, commit range, path) for bugs, best practices, performance, and regression risk in untested legacy code. Uses the `code-review` skill. Read-only; saves reports outside the repo. |

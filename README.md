@@ -33,6 +33,7 @@ Scaffolded — empty placeholders ready for content.
 Working projects so far:
 
 - **PR Summary Studio** — a learning project that combines an MCP server (Go), a skill, and an agent to write PR summaries locally. Spec: `docs/specs/2026-08-14-pr-summary-studio-design.md`.
+- **Code Reviewer** — a portable agent + skill that reviews changes for bugs, best practices, performance, and regression risk against untested legacy code, saving severity-ranked reports outside the repo. Spec: `docs/specs/2026-08-14-code-reviewer-design.md`.
 
 ## Language
 

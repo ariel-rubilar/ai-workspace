@@ -17,3 +17,4 @@ Versioned **agent skills** (own or downloaded).
 | Skill | What it does |
 | ----- | ------------ |
 | `pr-summary` | Workflow to write/update PR summaries in Spanish using git diff + the `pr-summary-store` MCP server. |
+| `code-review` | Workflow to review code changes: confirm source, diff review (bugs/best-practices/perf), regression pass against existing untested code, severity-ranked report, save to `~/code-reviews/`. |
