@@ -152,6 +152,18 @@ func TestUpdateSectionAppendsWhenMissing(t *testing.T) {
 	}
 }
 
+func TestPath(t *testing.T) {
+	s := newTestStore(t)
+	full, err := s.Path("a/b.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := filepath.Join(s.root, "a", "b.md")
+	if full != want {
+		t.Fatalf("path mismatch: want %q got %q", want, full)
+	}
+}
+
 func TestList(t *testing.T) {
 	s := newTestStore(t)
 	if err := s.Save("a.md", "1"); err != nil {

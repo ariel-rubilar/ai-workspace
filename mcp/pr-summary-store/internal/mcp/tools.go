@@ -16,9 +16,10 @@ const (
 	toolUpdate = "update_pr_summary"
 	toolRead   = "read_pr_summary"
 	toolList   = "list_pr_summaries"
+	toolPath   = "resolve_pr_summary_path"
 )
 
-// Register registers the four PR summary tools and their handlers on the server.
+// Register registers the PR summary tools and their handlers on the server.
 func Register(srv *server.MCPServer, st *store.Store) {
 	srv.AddTool(mcpgo.NewTool(toolSave,
 		mcpgo.WithDescription("Saves a PR summary markdown file into the local store (creates or overwrites). Path is relative to the store root."),
@@ -72,6 +73,16 @@ func Register(srv *server.MCPServer, st *store.Store) {
 	), func(ctx context.Context, req mcpgo.CallToolRequest) (*mcpgo.CallToolResult, error) {
 		return handleList(ctx, req, st)
 	})
+
+	srv.AddTool(mcpgo.NewTool(toolPath,
+		mcpgo.WithDescription("Resolves a relative PR summary path to its absolute full path on disk. The file does not need to exist yet."),
+		mcpgo.WithString("path",
+			mcpgo.Description("Relative file path of the summary"),
+			mcpgo.Required(),
+		),
+	), func(ctx context.Context, req mcpgo.CallToolRequest) (*mcpgo.CallToolResult, error) {
+		return handleResolvePath(ctx, req, st)
+	})
 }
 
 func handleSave(ctx context.Context, req mcpgo.CallToolRequest, st *store.Store) (*mcpgo.CallToolResult, error) {
@@ -119,6 +130,15 @@ func handleList(ctx context.Context, req mcpgo.CallToolRequest, st *store.Store)
 		return nil, err
 	}
 	return textResult(string(payload)), nil
+}
+
+func handleResolvePath(ctx context.Context, req mcpgo.CallToolRequest, st *store.Store) (*mcpgo.CallToolResult, error) {
+	path := req.GetString("path", "")
+	full, err := st.Path(path)
+	if err != nil {
+		return nil, err
+	}
+	return textResult(full), nil
 }
 
 func textResult(text string) *mcpgo.CallToolResult {

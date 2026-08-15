@@ -10,6 +10,7 @@ Local **markdown store** for PR summaries, implemented as an MCP server in Go. I
 | `update_pr_summary(path, section, new_content, mode)` | Update a `##` section. `mode`: `replace` (default) or `append`. Missing sections are appended at the end. |
 | `read_pr_summary(path)` | Read a saved summary. |
 | `list_pr_summaries()` | List summary files in the store. |
+| `resolve_pr_summary_path(path)` | Resolve a relative path to its absolute full path on disk (the file need not exist). |
 
 ## Config
 

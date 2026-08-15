@@ -38,6 +38,11 @@ func (s *Store) resolve(path string) (string, error) {
 	return full, nil
 }
 
+// Path resolves a relative summary path to its absolute full path on disk.
+func (s *Store) Path(path string) (string, error) {
+	return s.resolve(path)
+}
+
 func (s *Store) Save(path, content string) error {
 	full, err := s.resolve(path)
 	if err != nil {
