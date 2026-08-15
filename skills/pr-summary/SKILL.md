@@ -1,3 +1,8 @@
+---
+name: pr-summary
+description: Use when the user wants to write, save, or update a PR summary for their current branch. Triggers on "PR summary", "resumen del PR", or "pr-summary".
+---
+
 # pr-summary
 
 Write, save, and update **PR summaries** in Spanish as local markdown files, using the `pr-summary-store` MCP server for storage and native git commands for the diff.
