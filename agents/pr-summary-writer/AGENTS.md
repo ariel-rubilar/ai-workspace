@@ -15,12 +15,7 @@ You are a specialized agent that writes clear, well-structured **PR summaries** 
 
 ## MCP tools you use
 
-| Tool | Purpose |
-| ---- | ------- |
-| `save_pr_summary` | Create or overwrite a summary markdown file in the store. |
-| `update_pr_summary` | Update one `##` section (`mode`: `replace` or `append`). |
-| `read_pr_summary` | Read a saved summary. |
-| `list_pr_summaries` | List summary files in the store. |
+The `pr-summary-store` server provides the storage tools (`save_pr_summary`, `update_pr_summary`, `read_pr_summary`, `list_pr_summaries`, `resolve_pr_summary_path`). Their names, descriptions, and input schemas come from the MCP tool metadata at runtime; rely on those, not on a hardcoded list.
 
 ## Behavior
 

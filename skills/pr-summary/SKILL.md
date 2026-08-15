@@ -14,11 +14,7 @@ Write, save, and update **PR summaries** in Spanish as local markdown files, usi
 
 ## Prerequisites
 
-- The `pr-summary-store` MCP server must be registered in the client. It exposes 4 tools:
-  - `save_pr_summary(path, content)` — create/overwrite a summary file.
-  - `update_pr_summary(path, section, new_content, mode)` — `mode` is `replace` or `append`.
-  - `read_pr_summary(path)` — read a saved summary.
-  - `list_pr_summaries()` — list files in the store.
+- The `pr-summary-store` MCP server must be registered in the client. It provides the storage tools (`save_pr_summary`, `update_pr_summary`, `read_pr_summary`, `list_pr_summaries`, `resolve_pr_summary_path`); their names, descriptions, and input schemas come from the MCP tool metadata, not from this skill.
 - The working directory must be a git repo.
 - Storage directory comes from the `PR_SUMMARY_DIR` env of the MCP server.
 
@@ -33,13 +29,19 @@ Write, save, and update **PR summaries** in Spanish as local markdown files, usi
   # PR Summary
 
   ## Objetivo del PR
-  <why this PR exists>
+  <why this PR exists: concrete problem + solution, for whom>
 
   ## Cambios principales
   <changes that directly fulfill the objective>
 
   ## Cambios colaterales
   <supporting changes: base components, refactors, library setup, bug fixes>
+
+  ## Contexto
+  <optional: linked issues (Closes #N / Related to #N), scope limits, non-goals>
+
+  ## Notas para revisión
+  <optional: breaking changes, special attention points, known limitations>
   ```
 
 ## Workflow
@@ -59,6 +61,8 @@ Run these in the repo (base branch = user's base branch, head = current branch):
 
 `...` (three dots) means "changes on head since it diverged from base" — prefer it over `..`.
 
+If the repo has a `.github/pull_request_template.md` or `CONTRIBUTING.md`, read them first: follow the repo's own structure where it applies.
+
 ### 3. Classify the changes
 
 Split the changed files/commits into two buckets:
@@ -71,11 +75,18 @@ Split the changed files/commits into two buckets:
   - fixing pre-existing bugs found along the way,
   - formatting, renames, docs.
 
+**Weight the two buckets so the PR's real work is visible at a glance.** This is the standard reviewer expectation: principales are the story of the PR — each bullet names the behavior and why it matters; colaterales are the supporting cast — one short bullet per item, no rationale, and `N/A` if there are none. If a change could arguably be collateral but it is the actual reason for the PR, it is principal.
+
+> Example: a PR to add a login screen.
+>
+> - **Principales:** add the login form + `/auth` endpoint; wire the session cookie.
+> - **Colaterales:** extract a shared `Button` component; add a form-validation helper; fix a pre-existing redirect bug.
+
 ### 4. Generate the summary (two modes)
 
 Ask the user which mode, or pick automatically if unspecified:
 
-- **Auto mode:** draft the complete markdown (all 3 sections), save it, then show it to the user for review and edits.
+- **Auto mode:** draft the complete markdown (the core sections, plus `## Contexto` and `## Notas para revisión` where relevant), save it, then show it to the user for review and edits.
 - **Guided mode:** go section by section. Present the evidence (diff/file list) and ask one question per section (objective wording, which changes are main vs collateral), then save.
 
 ### 5. Save via the MCP store
@@ -93,10 +104,20 @@ When the user asks to change the summary:
 
 ## Quality bar
 
-- The objective must be one or two sentences: what problem the PR solves and for whom.
+- The objective must be one or two sentences: what problem the PR solves and for whom. Lead with the **why** before the **what**.
 - Main changes must map back to the objective; if a change doesn't serve it, classify it as collateral.
-- Collateral changes are a bullet list. Empty is acceptable: "N/A".
+- Each bullet under `Cambios principales` should trace to the `Objetivo`; one that doesn't belongs in `Cambios colaterales`.
+- Collateral changes are a bullet list, visibly lighter than the main ones: one short bullet each, no rationale. Empty is acceptable: "N/A".
+- Never let collateral steal the PR's story: if a "supporting" change is the real reason for the PR, it is a main change.
 - Never invent changes that are not in the diff.
+- Cover the **net change** only: do not narrate attempts that were later undone.
+- Write for a reviewer, not for git history: summarize behavior and decisions, not file lists.
+- The summary should answer the reviewer's five questions:
+  1. What problem does this solve?
+  2. What meaningfully changes?
+  3. How was it validated (if testing is relevant)?
+  4. What deserves special attention (breaking changes, scope limits)?
+  5. Is any context (issues, non-goals) needed to understand the PR?
 - Keep the summary in the user's language (Spanish by default).
 
 ## Troubleshooting

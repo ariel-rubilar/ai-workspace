@@ -17,7 +17,7 @@ MCP     → "how to touch the world"  (tools/resources/prompts over a protocol)
 `agents/pr-summary-writer/AGENTS.md` defines an agent specialized in PR summaries. It:
 
 - Sets the persona and the goal ("write clear, well-structured PR summaries in Spanish").
-- **Declares the MCP tools** it can use (the 4 `pr-summary-store` tools) in a table.
+- **Points to the MCP tools** it uses (the `pr-summary-store` tools) by name, relying on the server's tool metadata for descriptions and schemas instead of duplicating them.
 - **Mandates loading the skill** first ("Always load the `pr-summary` skill before generating").
 - Adds **guardrails** the skill doesn't repeat: never invent changes not in the diff, don't write in English unless asked, keep the objective to 1–2 sentences.
 

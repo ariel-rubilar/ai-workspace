@@ -14,13 +14,14 @@ The server runs as a separate process and talks to the client over **stdio** (JS
 
 ## Concrete example (this repo)
 
-`mcp/pr-summary-store/` is an MCP server written in Go using the `mark3labs/mcp-go` SDK. It exposes 4 tools:
+`mcp/pr-summary-store/` is an MCP server written in Go using the `mark3labs/mcp-go` SDK. It exposes the storage tools:
 
 ```
-save_pr_summary(path, content)          → write a markdown file
+save_pr_summary(path, content)                     → write a markdown file
 update_pr_summary(path, section, new_content, mode) → edit one ## section
-read_pr_summary(path)                   → read a file
-list_pr_summaries()                     → list files
+read_pr_summary(path)                              → read a file
+list_pr_summaries()                                → list files
+resolve_pr_summary_path(path)                      → absolute path of a file
 ```
 
 Key learning points from building it:
