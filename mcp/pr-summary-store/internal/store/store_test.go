@@ -1,4 +1,4 @@
-package main
+package store
 
 import (
 	"os"
@@ -10,8 +10,7 @@ import (
 
 func newTestStore(t *testing.T) *Store {
 	t.Helper()
-	dir := t.TempDir()
-	return &Store{root: dir}
+	return New(t.TempDir())
 }
 
 func TestResolvePath(t *testing.T) {
@@ -57,10 +56,10 @@ func TestSaveReadRoundTrip(t *testing.T) {
 	s := newTestStore(t)
 	content := "# PR Summary\n\n## Objetivo del PR\nCosa\n"
 
-	if err := s.save("feature-hu-123.md", content); err != nil {
+	if err := s.Save("feature-hu-123.md", content); err != nil {
 		t.Fatalf("save failed: %v", err)
 	}
-	got, err := s.read("feature-hu-123.md")
+	got, err := s.Read("feature-hu-123.md")
 	if err != nil {
 		t.Fatalf("read failed: %v", err)
 	}
@@ -71,7 +70,7 @@ func TestSaveReadRoundTrip(t *testing.T) {
 
 func TestSaveRejectsTraversal(t *testing.T) {
 	s := newTestStore(t)
-	if err := s.save("../evil.md", "x"); err == nil {
+	if err := s.Save("../evil.md", "x"); err == nil {
 		t.Fatal("expected traversal to be rejected")
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(s.root), "evil.md")); err == nil {
@@ -95,13 +94,13 @@ func TestUpdateSectionReplace(t *testing.T) {
 		"c",
 		"",
 	}, "\n")
-	if err := s.save("f.md", content); err != nil {
+	if err := s.Save("f.md", content); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.update("f.md", "Cambios principales", "x\n- y", "replace"); err != nil {
+	if err := s.Update("f.md", "Cambios principales", "x\n- y", "replace"); err != nil {
 		t.Fatal(err)
 	}
-	got, _ := s.read("f.md")
+	got, _ := s.Read("f.md")
 	want := strings.Join([]string{
 		"# PR Summary",
 		"",
@@ -123,13 +122,13 @@ func TestUpdateSectionReplace(t *testing.T) {
 func TestUpdateSectionAppend(t *testing.T) {
 	s := newTestStore(t)
 	content := "# PR Summary\n\n## Objetivo del PR\nbase\n"
-	if err := s.save("f.md", content); err != nil {
+	if err := s.Save("f.md", content); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.update("f.md", "Objetivo del PR", "adicional", "append"); err != nil {
+	if err := s.Update("f.md", "Objetivo del PR", "adicional", "append"); err != nil {
 		t.Fatal(err)
 	}
-	got, _ := s.read("f.md")
+	got, _ := s.Read("f.md")
 	want := "# PR Summary\n\n## Objetivo del PR\nbase\nadicional"
 	if got != want {
 		t.Fatalf("append mismatch:\nwant: %q\n got: %q", want, got)
@@ -139,14 +138,14 @@ func TestUpdateSectionAppend(t *testing.T) {
 func TestUpdateSectionAppendsWhenMissing(t *testing.T) {
 	s := newTestStore(t)
 	content := "# PR Summary\n\n## Objetivo del PR\nbase\n"
-	if err := s.save("f.md", content); err != nil {
+	if err := s.Save("f.md", content); err != nil {
 		t.Fatal(err)
 	}
-	err := s.update("f.md", "Cambios colaterales", "nuevo", "replace")
+	err := s.Update("f.md", "Cambios colaterales", "nuevo", "replace")
 	if err == nil {
 		t.Fatal("expected error signalling section was appended")
 	}
-	got, _ := s.read("f.md")
+	got, _ := s.Read("f.md")
 	want := "# PR Summary\n\n## Objetivo del PR\nbase\n\n## Cambios colaterales\nnuevo\n"
 	if got != want {
 		t.Fatalf("missing-section mismatch:\nwant: %q\n got: %q", want, got)
@@ -155,16 +154,16 @@ func TestUpdateSectionAppendsWhenMissing(t *testing.T) {
 
 func TestList(t *testing.T) {
 	s := newTestStore(t)
-	if err := s.save("a.md", "1"); err != nil {
+	if err := s.Save("a.md", "1"); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.save("b/c.md", "2"); err != nil {
+	if err := s.Save("b/c.md", "2"); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(s.root, "b", "c.txt"), []byte("not-md"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	files, err := s.list()
+	files, err := s.List()
 	if err != nil {
 		t.Fatal(err)
 	}
