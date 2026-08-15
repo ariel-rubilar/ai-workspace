@@ -30,6 +30,10 @@ Central hub for my AI study and experiments. This repo is the single source of t
 
 Scaffolded — empty placeholders ready for content.
 
+Working projects so far:
+
+- **PR Summary Studio** — a learning project that combines an MCP server (Go), a skill, and an agent to write PR summaries locally. Spec: `docs/specs/2026-08-14-pr-summary-studio-design.md`.
+
 ## Language
 
 All documentation is written in English.

@@ -12,3 +12,9 @@ Definitions of **agents and personas** for AI tools.
 
 - Keep definitions generic and reusable — avoid repo-specific or personal details.
 - One file per agent or persona.
+
+## Agents
+
+| Agent | What it does |
+| ----- | ------------ |
+| `pr-summary-writer` | Writes, saves, and updates PR summaries using the `pr-summary` skill and the `pr-summary-store` MCP server. |
