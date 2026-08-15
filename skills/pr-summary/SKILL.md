@@ -55,14 +55,20 @@ Ask the user (or take it from the prompt) what the PR aims to achieve. If not pr
 
 ### 2. Read the diff with native git commands
 
-Run these in the repo (base branch = user's base branch, head = current branch):
+**Update refs before diffing.** A stale local branch makes the diff wrong and the summary unreliable. First run:
 
+- `git fetch origin` — refresh remote refs. If the base branch lives only on the remote, also `git fetch origin <base>`.
 - `git branch --show-current` — confirm head branch.
-- `git diff <base>...<head> --stat` — per-file change summary.
-- `git diff <base>...<head>` — full diff (skip for very large diffs).
-- `git log <base>..<head> --oneline` — commit messages for context.
+
+Then run (base branch = user's base branch, head = current branch; prefer `origin/<base>` after fetching so the diff reflects the latest remote state):
+
+- `git diff origin/<base>...<head> --stat` — per-file change summary.
+- `git diff origin/<base>...<head>` — full diff (skip for very large diffs).
+- `git log origin/<base>..<head> --oneline` — commit messages for context.
 
 `...` (three dots) means "changes on head since it diverged from base" — prefer it over `..`.
+
+If the working tree is dirty or the local branch is behind its remote, do not pull or merge silently: ask the user whether they want to update the working tree (`git pull --ff-only`) before summarizing.
 
 If the repo has a `.github/pull_request_template.md` or `CONTRIBUTING.md`, read them first: follow the repo's own structure where it applies.
 
@@ -127,4 +133,4 @@ When the user asks to change the summary:
 
 - **Tool `save_pr_summary` fails with path error:** the MCP server is not running, or the path is not relative/`.md`. Use a relative `.md` path.
 - **`update_pr_summary` says section appended:** the heading text didn't match; re-read the file and use the exact heading.
-- **No diff output:** confirm the base branch name and that you're in the right repo.
+- **No diff output:** confirm the base branch name and that you're in the right repo. If the refs are stale, run `git fetch origin` first and diff against `origin/<base>`.
