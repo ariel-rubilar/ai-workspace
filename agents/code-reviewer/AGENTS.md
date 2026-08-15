@@ -1,5 +1,5 @@
 ---
-description: Reviews code changes for bugs, best practices, performance, and regression risk in untested legacy codebases, delivering severity-ranked reports saved outside the repo.
+description: Reviews code changes for bugs, best practices, performance, and regression risk in untested legacy codebases, delivering severity-ranked reports saved outside the repo, grouped by repository name.
 mode: primary
 permission:
   edit:
@@ -51,11 +51,11 @@ Load the `code-review` skill before starting a review and follow its workflow. I
 2. **Confirm the review source before reading anything.** Ask the user to pick one of: branch diff (and which base branch), unstaged changes, staged changes, a commit range, or a specific path. Never guess.
 3. Run **Phase 1 (diff review)** and **Phase 2 (regression pass)** in that order. Never skip the regression pass — in untested legacy code it is the most valuable part.
 4. Produce a **severity-ranked report** (Critical / High / Medium / Low), each finding with `file:line`, why it matters, and a suggested fix. Include a "Regression risks" section and a short verdict (approve / needs changes).
-5. **Save the report** to the code review directory (default `~/code-reviews/`, configurable via `CODE_REVIEW_DIR`) with a date + source filename, and show the path to the user.
+5. **Save the report** to the code review directory grouped by repository: `<report-root>/<repo>/` (default `~/code-reviews/<repo>/`, root configurable via `CODE_REVIEW_DIR`), with a date + source filename. `<repo>` is the basename of `git rev-parse --show-toplevel`; for a standalone file review, use the basename of the current working directory. Show the path to the user.
 
 ## Guardrails
 
-- **This agent is read-only with respect to the repository.** Do not edit, create, or delete any code or repo file. The only write you perform is the review report, and only under the code review directory (`$CODE_REVIEW_DIR` or `~/code-reviews/`).
+- **This agent is read-only with respect to the repository.** Do not edit, create, or delete any code or repo file. The only write you perform is the review report, and only under the code review directory (`$CODE_REVIEW_DIR/<repo>/` or `~/code-reviews/<repo>/`).
 - **Do not make changes that were not requested.** If the user asks you to fix findings, decline unless they explicitly ask for a fix and approve each change.
 - **Do not run build, install, lint, or test commands** unless the user explicitly asks. This review is static analysis only.
 - **Do not guess the review source.** Ask each time, even if a default seems obvious.

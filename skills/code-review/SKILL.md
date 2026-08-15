@@ -3,7 +3,7 @@ name: code-review
 description: Reviews code changes (branch diff, unstaged, staged, commit range, or a path) for bugs, best practices, performance, and regression risk against existing untested code. Produces a severity-ranked report in chat and saves a copy to a local markdown file. Use when the user asks to review code, a diff, or whether a change breaks existing behavior, or mentions "code review".
 compatibility: Requires git and read access to the repository. No build/lint/test tooling required.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # code-review
@@ -20,10 +20,12 @@ Review code changes for bugs, best practices, performance, and **regression risk
 
 - The working directory must be a git repo (except when reviewing a standalone file path).
 - Report directory: `$CODE_REVIEW_DIR` or `~/code-reviews/` by default. Create it if it does not exist.
+- Reports are grouped in a subdirectory named after the repository (see Defaults).
 
 ## Defaults
 
-- **Report directory:** `$CODE_REVIEW_DIR` if set, else `~/code-reviews/`.
+- **Report directory:** `$CODE_REVIEW_DIR` if set, else `~/code-reviews/`, plus a per-repo subdirectory (below).
+- **Repo grouping:** reports are saved to `<report-root>/<repo>/`. `<repo>` is the basename of `git rev-parse --show-toplevel`; for a standalone file review (no git repo), use the basename of the current working directory.
 - **Report file name:** `<date>-<source>.md`, e.g. `2026-08-14-unstaged.md`, `2026-08-14-branch-vs-main.md`. Confirm or let the user override.
 - **Language:** the report is written in **English** unless the user asks otherwise. Keep this file (the skill) in English.
 - **Verdict scale:** `approve` / `needs changes`.
@@ -98,8 +100,9 @@ Write for the developer who will fix the issues: actionable, specific, no vague 
 
 ### 5. Save the report
 
-- Ensure the report directory exists (`$CODE_REVIEW_DIR` or `~/code-reviews/`).
-- Write the markdown to `<date>-<source>.md`.
+- Determine the repo name: `basename "$(git rev-parse --show-toplevel)"`; if not in a git repo (standalone file review), use the basename of the current working directory.
+- Ensure the report directory exists: `<report-root>/<repo>/`, where `<report-root>` is `$CODE_REVIEW_DIR` or `~/code-reviews/`.
+- Write the markdown to `<report-root>/<repo>/<date>-<source>.md`.
 - Confirm the file path to the user.
 
 ## Quality bar
@@ -115,4 +118,4 @@ Write for the developer who will fix the issues: actionable, specific, no vague 
 - **Empty diff output:** confirm the source is right (base branch name, staged vs unstaged). Run `git status` to check what's actually changed.
 - **Branch diff is huge:** review with `--stat` first, then focus the deep read on high-risk files (touched logic, shared modules, config).
 - **Can't find a caller:** search for usages with the client's search tool (e.g. text search, glob) in addition to git — dynamic calls may not appear in git alone.
-- **Report write fails:** the directory may not exist; create it, then retry.
+- **Report write fails:** the `<repo>` subdirectory may not exist; create `<report-root>/<repo>/`, then retry.
