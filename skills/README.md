@@ -18,3 +18,4 @@ Versioned **agent skills** (own or downloaded).
 | ----- | ------------ |
 | `pr-summary` | Workflow to write/update PR summaries in Spanish using git diff + the `pr-summary-store` MCP server. |
 | `code-review` | Workflow to review code changes: confirm source, diff review (bugs/best-practices/perf), regression pass against existing untested code, severity-ranked report, save to `~/code-reviews/<repo>/`. |
+| `responsive-component` | Builds React components that adapt to their own available space (container queries / ResizeObserver) with a default `isCompact="auto"` behavior and explicit overrides. |
