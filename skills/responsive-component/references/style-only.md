@@ -81,18 +81,33 @@ export function ChangeStyleExample({ isCompact = 'auto' }: ChangeStyleExamplePro
 - The container query rule matches only when `data-compact="auto"`. Forced `true` and forced `false` never match it, so overrides always win.
 - `container-type: inline-size` is on the root, and the query styles its descendant `.header`. A container query cannot style the container itself.
 - The root needs a width from its parent (block layout, explicit width, or flex/grid sizing). Avoid intrinsic `width: max-content` if the component must react to shrinking.
+- Container queries measure the root's **content box**. If you later combine this mode with JavaScript measurement, subtract padding/border or use `useContainerCompact`, which measures the content box.
+- This approach is SSR-safe and needs no client hook. On the server, `data-compact="auto"` is emitted and CSS applies once styles are available; forced values render immediately.
+- Browsers without container query support keep the compact-first base styles, which is a graceful fallback.
 
 ## Breakpoint override limitation
 
-`@container (min-width: 600px)` cannot use CSS custom properties as the threshold. Per-instance breakpoint overrides in pure CSS require another variant class or data value, for example:
+`@container change-style (min-width: 600px)` cannot accept an arbitrary per-instance threshold. CSS custom properties are not valid in size query conditions, and changing a data attribute does not rewrite a rule's threshold.
+
+If you need a small set of alternative thresholds, write one rule per supported threshold and select the variant with a data value:
 
 ```css
-.container[data-breakpoint='wide'] .header {
-  display: flex;
+@container change-style (min-width: 600px) {
+  .container[data-compact='auto']:not([data-size='wide']) .header {
+    flex-direction: row;
+    gap: 20px;
+  }
+}
+
+@container change-style (min-width: 720px) {
+  .container[data-compact='auto'][data-size='wide'] .header {
+    flex-direction: row;
+    gap: 20px;
+  }
 }
 ```
 
-If each instance must accept an arbitrary `breakpoint` prop, use the measured `isCompact` approach in [structure-change.md](structure-change.md) and drive styles with `data-compact`.
+If each instance needs an arbitrary `breakpoint` prop, use the measured approach in [use-container-compact.md](use-container-compact.md) and drive styles with `data-compact`.
 
 ## Usage
 

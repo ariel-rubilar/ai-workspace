@@ -4,61 +4,56 @@ Use this when the markup changes between compact and roomy spaces (for example t
 
 ## Recommended pattern: one compact state drives both
 
-Measure the component root with `ResizeObserver`, derive a single `compact` boolean, and use it for both the structural swap and `data-compact`. The same default breakpoint and override rules apply.
+Use [useContainerCompact](use-container-compact.md) to resolve automatic measurement and overrides into one boolean, then use that boolean for both the structural swap and `data-compact`. The same default breakpoint and override rules apply.
+
+For brevity, this example reuses the exported `ReportsTable` and `ReportsAccordion` components from [structure-change.md](structure-change.md) (`ChangeStructExample.tsx`).
 
 ### `CombinedExample.tsx`
 
 ```tsx
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { ReportsAccordion, ReportsTable } from './ChangeStructExample'
+import { useContainerCompact, type CompactProp } from './useContainerCompact'
 import styles from './CombinedExample.module.css'
 
-type CompactProp = boolean | 'auto'
+const DEFAULT_BREAKPOINT = 600
+
+type ReportRow = {
+  id: string
+  name: string
+  status: string
+}
+
+const rows: ReportRow[] = [
+  { id: 'alpha', name: 'Alpha', status: 'Ready' },
+  { id: 'beta', name: 'Beta', status: 'Pending' },
+]
 
 interface CombinedExampleProps {
   isCompact?: CompactProp
   breakpoint?: number
-}
-
-const DEFAULT_BREAKPOINT = 600
-
-function Table() {
-  return <table><tbody><tr><td>Some example of table</td></tr></tbody></table>
-}
-
-function Accordion() {
-  return <div>Some example of accordion</div>
+  defaultCompact?: boolean
 }
 
 export function CombinedExample({
   isCompact = 'auto',
   breakpoint = DEFAULT_BREAKPOINT,
+  defaultCompact = true,
 }: CombinedExampleProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [measuredCompact, setMeasuredCompact] = useState(true)
+  const { ref, compact } = useContainerCompact({
+    isCompact,
+    breakpoint,
+    defaultCompact,
+  })
+  const [expandedId, setExpandedId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (isCompact !== 'auto') return
-
-    const element = containerRef.current
-    if (!element) return
-
-    const update = () => {
-      setMeasuredCompact(element.getBoundingClientRect().width < breakpoint)
-    }
-
-    update()
-
-    const observer = new ResizeObserver(update)
-    observer.observe(element)
-
-    return () => observer.disconnect()
-  }, [breakpoint, isCompact])
-
-  const compact = isCompact === 'auto' ? measuredCompact : isCompact
+  const toggle = (id: string) => {
+    setExpandedId((current) => (current === id ? null : id))
+  }
 
   return (
     <div
-      ref={containerRef}
+      ref={ref}
       className={styles.container}
       data-compact={compact ? 'true' : 'false'}
     >
@@ -66,7 +61,11 @@ export function CombinedExample({
         <h1>Reports</h1>
       </header>
       <div className={styles.content}>
-        {compact ? <Accordion /> : <Table />}
+        {compact ? (
+          <ReportsAccordion rows={rows} expandedId={expandedId} onToggle={toggle} />
+        ) : (
+          <ReportsTable rows={rows} />
+        )}
       </div>
     </div>
   )
@@ -94,9 +93,13 @@ export function CombinedExample({
 - A single `compact` state drives both DOM structure and styles, so the breakpoint cannot drift between CSS and JavaScript.
 - `data-compact` reflects the resolved state, including forced `true` or `false` overrides.
 - The component root is measured and styled, but no container query is needed because JavaScript already resolved the state. This also allows a per-instance `breakpoint` prop.
+- `expandedId` stays above the variant branch, so expanded rows survive a breakpoint crossing.
+- SSR safety comes from `defaultCompact`; the first client render matches the server and then measures before paint.
 
 ## Alternative: CSS queries for styles and JS for structure
 
-If the style changes can stay independent of the `breakpoint` prop, keep `container-type: inline-size` on the root and use a `@container` query for styles, while `ResizeObserver` swaps the structure. This avoids toggling style attributes with JavaScript but has two independent threshold definitions: the CSS query and the `breakpoint` prop. They must document the same default breakpoint, and custom per-instance breakpoints can make them diverge.
+If the style changes can stay independent of the `breakpoint` prop, keep `container-type: inline-size` on the root and use a `@container` query for styles, while `ResizeObserver` swaps the structure. This avoids toggling style attributes with JavaScript but has two independent threshold definitions: the CSS query and the `breakpoint` prop. They must use the same breakpoint value, and custom per-instance breakpoints can make them diverge.
+
+Do not mix box models: CSS queries use the content box, and `useContainerCompact` also measures the content box. If custom measurement reads `getBoundingClientRect()` without subtracting padding/border, the two modes can switch at different widths.
 
 See [style-only.md](style-only.md) and [structure-change.md](structure-change.md) for the individual patterns.
